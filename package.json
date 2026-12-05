@@ -12,6 +12,7 @@
   "description": "Copiar y pegar entre los dispositivos de casa",
   "dependencies": {
     "express": "^5.2.1",
+    "express-rate-limit": "^8.7.5",
     "qrcode": "^1.5.4",
     "ws": "^8.21.2"
   }

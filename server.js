@@ -1,4 +1,5 @@
 const express = require('express');
+const { rateLimit } = require('express-rate-limit');
 const http = require('http');
 const crypto = require('crypto');
 const WebSocket = require('ws');
@@ -33,6 +34,9 @@ const REDES = String(process.env.REDES_PERMITIDAS || '')
     .filter(Boolean);
 
 const app = express();
+
+// One limit for every route, generous for a household: enough to stop a loop or a scan, never noticed in normal use.
+app.use(rateLimit({ windowMs: 60 * 1000, limit: 600, standardHeaders: 'draft-8', legacyHeaders: false, validate: { trustProxy: false } }));  // trust proxy is meant: behind the house proxy
 // Detrás de un proxy (nginx, Cloudflare...), sin esto req.protocol siempre
 // diría "http" y no se vería el dominio real por el que entra la gente.
 app.set('trust proxy', true);
