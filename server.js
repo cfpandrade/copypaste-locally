@@ -223,7 +223,7 @@ app.put(
             id,
             nombre,
             tipo: req.get('content-type') || 'application/octet-stream',
-            tamano: req.body.length,
+            tamano: (await fsp.stat(path.join(CARPETA_ARCHIVOS, id))).size,
             cuando: Date.now(),
         });
         await guardarIndice().catch((err) => console.error('No se pudo guardar el índice:', err.message));
@@ -356,7 +356,7 @@ wss.on('connection', async (ws, req) => {
 
     ws.userId = crypto.randomUUID();
     ws.userName = 'User-' + ws.userId.slice(0, 4);
-    ws.userColor = COLORES[Math.floor(Math.random() * COLORES.length)];
+    ws.userColor = COLORES[crypto.randomInt(COLORES.length)];
 
     let doc = DOC_POR_DEFECTO;
     try {
