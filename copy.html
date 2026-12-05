@@ -1047,6 +1047,7 @@
     <!-- Notification Container -->
     <div class="notification" id="notification"></div>
 
+    <script src="/purify.min.js"></script>
     <script>
         // Configuration
         const RECONNECT_DELAY = 1000;
@@ -1140,7 +1141,7 @@
                 const message = JSON.parse(event.data);
                 if (message.type === 'load' || message.type === 'update') {
                     isUpdatingFromRemote = true;
-                    editor.innerHTML = message.content;
+                    editor.innerHTML = DOMPurify.sanitize(message.content);
                     updateCounts();
                     togglePlaceholder();
                     setTimeout(() => isUpdatingFromRemote = false, 50);
@@ -1227,7 +1228,7 @@
         function updateCounts() {
             const htmlText = isHtmlMode ? htmlContent : editor.innerHTML;
             const plainText = isHtmlMode ? 
-                new DOMParser().parseFromString(htmlContent, 'text/html').body.textContent || '' :
+                new DOMParser().parseFromString(DOMPurify.sanitize(htmlContent), 'text/html').body.textContent || '' :
                 editor.textContent || editor.innerText || '';
             
             const chars = plainText.length;
@@ -1242,7 +1243,7 @@
         function togglePlaceholder() {
             const content = isHtmlMode ? htmlContent : editor.innerHTML;
             const plainText = isHtmlMode ? 
-                new DOMParser().parseFromString(htmlContent, 'text/html').body.textContent || '' :
+                new DOMParser().parseFromString(DOMPurify.sanitize(htmlContent), 'text/html').body.textContent || '' :
                 editor.textContent || editor.innerText || '';
             
             const hasContent = content.trim() !== '' && plainText.trim() !== '';
@@ -1252,7 +1253,7 @@
         function toggleMode() {
             if (isHtmlMode) {
                 // Switch back to rich text mode
-                editor.innerHTML = htmlContent;
+                editor.innerHTML = DOMPurify.sanitize(htmlContent);
                 editor.contentEditable = true;
                 modeBtn.textContent = 'Modo HTML';
                 modeBtn.style.background = '#17a2b8';
@@ -1320,10 +1321,10 @@
         function copyText() {
             const content = isHtmlMode ? htmlContent : editor.innerHTML;
             guardarEnHistorial(isHtmlMode
-                ? new DOMParser().parseFromString(htmlContent, 'text/html').body.textContent || ''
+                ? new DOMParser().parseFromString(DOMPurify.sanitize(htmlContent), 'text/html').body.textContent || ''
                 : editor.innerText || editor.textContent || '');
             const plainText = isHtmlMode ? 
-                new DOMParser().parseFromString(htmlContent, 'text/html').body.textContent || '' :
+                new DOMParser().parseFromString(DOMPurify.sanitize(htmlContent), 'text/html').body.textContent || '' :
                 editor.textContent || editor.innerText || '';
                 
             if (content.trim() === '' || plainText.trim() === '') {
@@ -1381,7 +1382,7 @@
         function downloadText() {
             const content = isHtmlMode ? htmlContent : editor.innerHTML;
             const plainText = isHtmlMode ? 
-                new DOMParser().parseFromString(htmlContent, 'text/html').body.textContent || '' :
+                new DOMParser().parseFromString(DOMPurify.sanitize(htmlContent), 'text/html').body.textContent || '' :
                 editor.textContent || editor.innerText || '';
                 
             if (content.trim() === '' || plainText.trim() === '') {
@@ -1427,7 +1428,7 @@ ${content}
 
         function downloadPlainText() {
             const plainText = isHtmlMode ? 
-                new DOMParser().parseFromString(htmlContent, 'text/html').body.textContent || '' :
+                new DOMParser().parseFromString(DOMPurify.sanitize(htmlContent), 'text/html').body.textContent || '' :
                 editor.textContent || editor.innerText || '';
                 
             if (plainText.trim() === '') {
@@ -2040,7 +2041,7 @@ ${content}
             if (count === 0) return;
 
             const regex = new RegExp(searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
-            editor.innerHTML = editor.innerHTML.replace(regex, replaceTerm);
+            editor.innerHTML = DOMPurify.sanitize(editor.innerHTML.replace(regex, replaceTerm));
 
             handleInput();
             clearSearchHighlights();

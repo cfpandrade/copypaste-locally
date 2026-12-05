@@ -205,7 +205,8 @@ app.put(
     '/api/archivos',
     express.raw({ type: '*/*', limit: MAX_ARCHIVO }),
     async (req, res) => {
-        if (!req.body || !req.body.length) {
+        // express.raw gives a Buffer; anything else (a parsed body, an array) is not a file
+        if (!Buffer.isBuffer(req.body) || !req.body.length) {
             return res.status(400).json({ error: 'Archivo vacío' });
         }
         const id = crypto.randomBytes(16).toString('hex');
